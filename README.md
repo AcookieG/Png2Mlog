@@ -37,7 +37,7 @@ Colors saved under !name-4500pxpb-32blocks--palette.txt
 will result in the text file `!name-4500pxpb-32blocks--palette.txt`   
 and the schematic `!name-4500pxpb-32blocks--palette.msch` containing a 32x18 Sorter grid and 32 processors rendering 250 frames.  
 
-Another example would be:   
+#### Another example would be:   
 ```
 ❯ python /png2mlog.py -f 1300 -o Gandalf --xy 32 18 --XY 16 9 -p
 
