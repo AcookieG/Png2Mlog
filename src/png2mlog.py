@@ -108,11 +108,9 @@ if applyPalette: splitChannels=False
 ### --- Variables ---
 
 #Color
-colorRange=(126-32)/256; colorOffset=32
 allPixelsPercent=[]
 pixelsR=pixelsG=pixelsB=allPixel=pixelBlock=""
 allPixelsR=pixelsR; allPixelsG=pixelsG; allPixelsB=pixelsB;
-pal=["d99d73","8c7fa9","ebeef5","b2c6d2","f7cba4","272727","8da1e3","f9a3c7","777777","53565c","cbd97f","f4ba6e","f3e979","7457ce","ff795e","ffaa5f","3a8f64","768a9a","e4ffd6","89769a"] #,"5e988d","df824d"
 
 #Channels
 blockWidth, blockHeight = int(width/XDivisions), int(height/YDivisions)
@@ -198,7 +196,7 @@ for X in range(XDivisions):
 			for y in range(blockHeight):
 				for x in range(blockWidth):
 					pixel=tuple(frame[i].getpixel((x+X*blockWidth,y+Y*blockHeight))) #returns (r, g, b, a) with rgba<256.
-					if applyPalette: pixelBlock+=mcolor.matchToPal(pixel,pal)
+					if applyPalette: pixelBlock+=mcolor.matchToPal(pixel)
 					elif splitChannels:
 						pixelUnicode=mcolor.pixelToASCII(pixel)
 						pixelsR+=pixelUnicode[0]; pixelsG+=pixelUnicode[1]; pixelsB+=pixelUnicode[2];

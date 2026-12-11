@@ -13,10 +13,9 @@ def convertToASCII(color):
 	if colorUnicode==34 or colorUnicode==39 or colorUnicode==92: colorUnicode+=1
 	return chr(colorUnicode)
 
-def matchToPal(pixel,pal):
-	shortest=2**40
-	pickedColor=0
-	count=0
+def matchToPal(pixel):
+	shortest=197000
+	pickedColor=count=0
 	r=pixel[0]; g=pixel[1]; b=pixel[2];
 	for elem in pal:
 		rPal=int(elem[0:2], 16); gPal=int(elem[2:4], 16); bPal=int(elem[4:6], 16);
@@ -26,3 +25,6 @@ def matchToPal(pixel,pal):
 			pickedColor=chr(count+60)
 		count+=1
 	return pickedColor
+
+colorRange=(126-32)/256; colorOffset=32
+pal=["d99d73","8c7fa9","ebeef5","b2c6d2","f7cba4","272727","8da1e3","f9a3c7","777777","53565c","cbd97f","f4ba6e","f3e979","7457ce","ff795e","ffaa5f","3a8f64","768a9a","e4ffd6","89769a"] #,"5e988d","df824d"
