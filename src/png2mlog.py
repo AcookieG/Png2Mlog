@@ -5,19 +5,14 @@
 
 from PIL import Image
 from timeit import default_timer
+from pymsch import Block, Content, Schematic, ProcessorLink
 import argparse
-from pymsch import Block, Content, Schematic, ProcessorConfig, ProcessorLink
+import mlog
+from loadingBars import slideBar
+
+assert __name__=='__main__'
 
 ### --- Def ---
-
-def mlog_palette( X, Y, text, procLinks):
-		return ProcessorConfig(f'''print "LINE {Y} COLUMN {X}"; set n 0; set li 0; set VAR "{text}"; sensor blockSize VAR @size; op sub array @links 1; read pixel VAR n; getlink link li; op add li li 1; op add n n 1; op sub pixel pixel 60; lookup item pixel pixel; control config link pixel 0 0 0; jump 6 lessThan li array; write STOP processor1 "STOP"; jump 18 equal STOP 1; set li 0; jump 6 lessThan n blockSize; write STOP processor1 "STOP"''', procLinks)
-
-def mlog_canvas(X, Y, XDivisions, YDivisions, blockWidth, blockHeight, text, procLinks):
-		return ProcessorConfig(f'''print "LINE {YDivisions-Y} COLUMN {X}"; set n 0; set VAR "{text}"; sensor blockSize VAR @size; set xmin {X*blockWidth}; set ymin {(YDivisions-Y)*blockHeight}; op add xmax xmin {blockWidth}; op add ymax ymin {blockHeight}; set x xmin; set y ymax; read R VAR n; op add n n 1; read G VAR n; op add n n 1; read B VAR n; op add n n 1; op add R R -32; op add G G -32; op add B B -32; op mul R R 2.7234; op mul G G 2.7234; op mul B B 2.7234; draw color R G B 255 0 0; draw rect x y -1 1 0 0; op add x x 1; jump 10 lessThan x xmax; drawflush display1; set x xmin; op sub y y 1; select y equal y ymin ymax y; jump 10 lessThan n blockSize''', procLinks)
-
-def mlog_RGB(X, Y, XDivisions, YDivisions, blockWidth, blockHeight, R, G, B, procLinks):
-		return ProcessorConfig(f'''print "LINE {YDivisions-Y} COLUMN {X}"; set n 0; set Rp "{R}"; set Gp "{G}"; set Bp "{B}"; sensor blockSize Rp @size; set xmin {X*blockWidth}; set ymin {(YDivisions-Y)*blockHeight}; op add xmax xmin {blockWidth}; op add ymax ymin {blockHeight}; set x xmin; set y ymax; read R Rp n; read G Gp n; read B Bp n; op add n n 1; op add R R -32; op add G G -32; op add B B -32; op mul R R 2.7234; op mul G G 2.7234; op mul B B 2.7234; draw color R G B 255 0 0; draw rect x y -1 1 0 0; op add x x 1; jump 12 lessThan x xmax; drawflush display1; set x xmin; op sub y y 1; select y equal y ymin ymax y; jump 12 lessThan n blockSize''', procLinks)
 
 def pixelToASCII(pixel):
 	return convertToASCII(pixel[0]), convertToASCII(pixel[1]), convertToASCII(pixel[2])
@@ -73,7 +68,7 @@ def procPlacePaletteMode(X,Y, text):
 			procLinks.append(ProcessorLink(x,-y-Y*blockHeight-procY, f"sorter{x+y*blockWidth}"))
 	procLinks.append(ProcessorLink(blockWidth, 0, "processor1"))
 
-	codeConf=mlog_palette(X, Y, text, procLinks)
+	codeConf=mlog.palette(X, Y, text, procLinks)
 
 	schem.add_block(Block(Content.LOGIC_PROCESSOR, procX, procY, codeConf, 0))
 
@@ -86,29 +81,11 @@ def procPlaceCanvasMode(X,Y, text):
 
 	if type(text) == tuple:
 		R, G, B = text
-		codeConf=mlog_RGB(X, Y, XDivisions, YDivisions, blockWidth, blockHeight, R, G, B, procLinks)
+		codeConf=mlog.RGB(X, Y, XDivisions, YDivisions, blockWidth, blockHeight, R, G, B, procLinks)
 	else:
-		codeConf=mlog_canvas(X, Y, XDivisions, YDivisions, blockWidth, blockHeight, text, procLinks)
+		codeConf=mlog.canvas(X, Y, XDivisions, YDivisions, blockWidth, blockHeight, text, procLinks)
 
 	schem.add_block(Block(Content.LOGIC_PROCESSOR, procX, procY, codeConf, 0))
-
-def snakeBar(percent, length): #Slow but cute
-	bar=""
-	progress=round(percent*length)
-	for i in range(progress): bar+="~"
-	if progress%4==0: bar+="C"
-	else: bar+="c"
-	for i in range(length-progress):
-		if (i+progress)%4==0: bar+="¤"
-		else: bar+=" "
-	return f"[{bar}]"
-
-def slideBar(percent, length, text, text2):
-	bar=""
-	progress=round(percent*length)
-	for i in range(progress): bar+=text
-	for i in range(length-progress): bar+=text2
-	return f"[{bar}]"
 
 ### --- Init ---
 
