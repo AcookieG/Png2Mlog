@@ -1,4 +1,5 @@
 #(By AcookieG / AKayoCookie, 2026)
+#Convert mlog code to proc config using SkyeTheFoxyFox's method
 
 from pymsch import ProcessorConfig
 

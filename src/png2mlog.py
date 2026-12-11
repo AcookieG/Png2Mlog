@@ -8,44 +8,23 @@ from timeit import default_timer
 from pymsch import Block, Content, Schematic, ProcessorLink
 import argparse
 import mlog
+import mcolor
 from loadingBars import slideBar
 
 assert __name__=='__main__'
 
 ### --- Def ---
 
-def pixelToASCII(pixel):
-	return convertToASCII(pixel[0]), convertToASCII(pixel[1]), convertToASCII(pixel[2])
-
-def convertToASCII(color):
-	colorUnicode=round(color*colorRange+colorOffset)
-	if colorUnicode==34 or colorUnicode==39 or colorUnicode==92: colorUnicode+=1
-	return chr(colorUnicode)
-
-def matchToPal(pixel,pal):
-	shortest=2**40
-	pickedColor=0
-	count=0
-	r=pixel[0]; g=pixel[1]; b=pixel[2];
-	for elem in pal:
-		rPal=int(elem[0:2], 16); gPal=int(elem[2:4], 16); bPal=int(elem[4:6], 16);
-		distance=(r-rPal)**2+(g-gPal)**2+(b-bPal)**2
-		if distance<shortest:
-			shortest=distance
-			pickedColor=chr(count+60)
-		count+=1
-	return pickedColor
-
 def attention(issue, text):
 	if issue:
 		if str(input(f'''\033[38;2;255;144;12mWARNING!\033[0m
  | An issue with your parameters has been found: {text}
- | This may lead to a broken display.
+ | This may lead to an error.
  | Continue? (Y/n)''')).upper()=="Y": 0
 		else: print(" | Parameters are being discarded."); return False
 	return True
 
-def attentionCheck():
+def attentionCheck(attentionList):
 	for elem in attentionList:
 		if not elem:
 			return False
@@ -158,8 +137,7 @@ attention(XDivisions==width, "Width / Xdivisions = 1"),
 attention(bottomProcs and height>18, "Bottom and height>18"),
 attention(PxPb>16000, "Memory cap exceeded (16Kib Uncompressed)")
 ]
-execute=attentionCheck()
-if not execute: frames=0
+assert attentionCheck(attentionList)
 
 #Images
 images=["frame"+str(i*jumpedFrames+1)+".png" for i in range(0, frames)]
@@ -220,12 +198,12 @@ for X in range(XDivisions):
 			for y in range(blockHeight):
 				for x in range(blockWidth):
 					pixel=tuple(frame[i].getpixel((x+X*blockWidth,y+Y*blockHeight))) #returns (r, g, b, a) with rgba<256.
-					if applyPalette: pixelBlock+=matchToPal(pixel,pal)
+					if applyPalette: pixelBlock+=mcolor.matchToPal(pixel,pal)
 					elif splitChannels:
-						pixelUnicode=pixelToASCII(pixel)
+						pixelUnicode=mcolor.pixelToASCII(pixel)
 						pixelsR+=pixelUnicode[0]; pixelsG+=pixelUnicode[1]; pixelsB+=pixelUnicode[2];
 					else:
-						pixelUnicode=pixelToASCII(pixel)
+						pixelUnicode=mcolor.pixelToASCII(pixel)
 						pixelBlock+=pixelUnicode[0]+pixelUnicode[1]+pixelUnicode[2];
 		n+=PxPb
 		t2=default_timer()
@@ -251,16 +229,15 @@ for X in range(XDivisions):
 if splitChannels: allPixel=allPixelsR+"\n\n"+allPixelsG+"\n\n"+allPixelsB
 
 print(f"All done! - {round(t2-t1, 2)}s OwO                                               ")
-if execute:
 
-	#Load msch file
-	with open(filename+".msch", "wb") as m:
-		m.write(schem._write())
-	schem.__init__()
+#Load msch file
+with open(filename+".msch", "wb") as m:
+	m.write(schem._write())
 	print(f"Schematic saved under",f"\033[38;2;144;164;255m{filename}.msch\033[0m")
 
-	#Load txt file
-	with open(filename+".txt", "w") as f: f.write(allPixel)
+#Load txt file
+with open(filename+".txt", "w") as f:
+	f.write(allPixel)
 	print(f"Colors saved under",f"\033[38;2;144;164;255m{filename}.txt\033[0m")
 
 
