@@ -30,20 +30,16 @@ Use your cli to execute the script
 ### Example:
 ```bash
  ❯ python /png2mlog.py --xy 32 18 --XY 16 2
-```
-returns 
-```
+
 | selected parameters: !name: 32x18, 16x2, @250, --palette
 Colors saved under !name-4500pxpb-32blocks--palette.txt
 ```
 Accompanied by the text file `!name-4500pxpb-32blocks--palette.txt`   
 and the schematic `!name-4500pxpb-32blocks--palette.msch` containing a 32x18 Sorter grid and 32 processors rendering 250 frames.  
-
+   
 ```bash
 ❯ python /png2mlog.py -f 1300 -o Gandalf --xy 32 18 --XY 16 9 -p
-```
-returns 
-```
+
 | selected parameters: Gandalf: 32x18, 16x9, @1300
 Colors saved under Gandalf-10400pxpb-144blocks.txt
 ```
