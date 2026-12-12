@@ -112,15 +112,13 @@ PxPb = blockWidth*blockHeight*frames
 n = 0
 
 #Warnings
-attention(height%2 == 1, "Odd height"),
-attention(YDivisions%2 == 1, "Odd YDivisions"),
-attention(XDivisions%2 == 1, "Odd XDivisions"),
-
-attention(width/XDivisions%1 != 0, f"Block width of {width/XDivisions} tiles"),
-attention(height/YDivisions%1 != 0, f"Block width of {height/YDivisions} tiles"),
-
-attention(XDivisions == width, "Width / Xdivisions = 1"),
-attention(bottomProcs and height > 18, "Bottom and height>18"),
+attention(height%2 == 1, "Odd height")
+attention(YDivisions%2 == 1, "Odd YDivisions")
+attention(XDivisions%2 == 1, "Odd XDivisions")
+attention(width/XDivisions%1 != 0, f"Block width of {width/XDivisions} tiles")
+attention(height/YDivisions%1 != 0, f"Block width of {height/YDivisions} tiles")
+attention(XDivisions == width, "Width / Xdivisions = 1")
+attention(bottomProcs and height > 18, "Bottom and height>18")
 attention(PxPb > 16000, "Memory cap exceeded (16Kib Uncompressed)")
 
 #Images
