@@ -19,7 +19,7 @@ def attention(issue, text):
 	if issue and not str(input(f'''\033[38;2;255;144;12mWARNING!\033[0m
  | An issue with your parameters has been found: {text}
  | This may lead to an error.
- | Continue? (Y/n)''')).upper() == "Y": assert False, text
+ | Proceed? (Y/n)''')).upper() == "Y": assert False, text #Deltarune funny
 
 def loadFrames(frames, frame):
 	for i in range(frames):
