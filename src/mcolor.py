@@ -17,8 +17,8 @@ def matchToPal(pixel):
 	shortest=197000
 	pickedColor=count=0
 	r=pixel[0]; g=pixel[1]; b=pixel[2];
-	for elem in pal:
-		rPal=int(elem[0:2], 16); gPal=int(elem[2:4], 16); bPal=int(elem[4:6], 16);
+	for elem in strPal:
+		(rPal, gPal, bPal) = elem
 		distance=(r-rPal)**2+(g-gPal)**2+(b-bPal)**2
 		if distance<shortest:
 			shortest=distance
@@ -28,3 +28,4 @@ def matchToPal(pixel):
 
 colorRange=(126-32)/256; colorOffset=32
 pal=["d99d73","8c7fa9","ebeef5","b2c6d2","f7cba4","272727","8da1e3","f9a3c7","777777","53565c","cbd97f","f4ba6e","f3e979","7457ce","ff795e","ffaa5f","3a8f64","768a9a","e4ffd6","89769a"] #,"5e988d","df824d"
+strPal=[(int(elem[0:2], 16), int(elem[2:4], 16), int(elem[4:6], 16)) for elem in pal]
