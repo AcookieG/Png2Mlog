@@ -49,9 +49,9 @@ def procPlaceCanvasMode(X,Y, text):
 
 	if type(text) == tuple:
 		R, G, B = text
-		codeConf=Mlog.RGB(X, Y, divisionsX, divisionsY, blockWidth, blockHeight, R, G, B, procLinks)
+		codeConf = Mlog.RGB(X, Y, divisionsX, divisionsY, blockWidth, blockHeight, R, G, B, procLinks)
 	else:
-		codeConf=Mlog.canvas(X, Y, divisionsX, divisionsY, blockWidth, blockHeight, text, procLinks)
+		codeConf = Mlog.canvas(X, Y, divisionsX, divisionsY, blockWidth, blockHeight, text, procLinks)
 
 	schem.add_block(Block(Content.LOGIC_PROCESSOR, procX, procY, codeConf, 0))
 
@@ -115,8 +115,10 @@ amountOfprocessedPixels = 0
 attention(height%2 == 1, "Odd height")
 attention(divisionsY%2 == 1, "Odd divisionsY")
 attention(divisionsX%2 == 1, "Odd divisionsX")
+
 attention(width/divisionsX%1 != 0, f"Block width of {width/divisionsX} tiles")
 attention(height/divisionsY%1 != 0, f"Block width of {height/divisionsY} tiles")
+
 attention(divisionsX == width, "Width / Xdivisions = 1")
 attention(flag_bottomProcs and height > 18, "Bottom and height>18")
 attention(amountOfPixelsPerBlock > 16000, "Memory cap exceeded (16Kib Uncompressed)")
