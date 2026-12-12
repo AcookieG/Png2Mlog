@@ -1,5 +1,5 @@
 #(By AcookieG / AKayoCookie, 2026)
-#All of the tuple -> str methods needed
+#All of the 'tuple -> str' methods needed
 
 assert __name__ != '__main__'
 
