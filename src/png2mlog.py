@@ -47,9 +47,7 @@ def procPlacePaletteMode(X,Y, text):
 			procLinks.append(ProcessorLink(x,-y-Y*blockHeight-procY, f"sorter{x+y*blockWidth}"))
 	procLinks.append(ProcessorLink(blockWidth, 0, "processor1"))
 
-	codeConf=mlog.palette(X, Y, text, procLinks)
-
-	schem.add_block(Block(Content.LOGIC_PROCESSOR, procX, procY, codeConf, 0))
+	schem.add_block(Block(Content.LOGIC_PROCESSOR, procX, procY, mlog.palette(X, Y, text, procLinks), 0))
 
 def procPlaceCanvasMode(X,Y, text):
 	#ProcLinks, Proc position
