@@ -182,7 +182,7 @@ for X in range(divisionsX):
 						pixelBlock += pixelUnicode[0]+pixelUnicode[1]+pixelUnicode[2];
 		amountOfprocessedPixels += amountOfPixelsPerBlock
 		t2 = default_timer()
-		print(f" {slideBar(amountOfprocessedPixels/totalPixels, 30, "|", ".")} {n} / {totalPixels} - {round(t2-t1, 2)}s", end="\r")
+		print(f" {slideBar(amountOfprocessedPixels/totalPixels, 30, "|", ".")} {amountOfprocessedPixels} / {totalPixels} - {round(t2-t1, 2)}s", end="\r")
 
 		#Add and reset at block
 		allPixel += pixelBlock+"\n\n"
