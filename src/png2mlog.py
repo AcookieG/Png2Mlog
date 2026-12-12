@@ -7,9 +7,9 @@ from PIL import Image
 from timeit import default_timer
 from pymsch import Block, Content, Schematic, ProcessorLink
 import argparse
-import mlog
-import mcolor
-from loadingBars import slideBar
+import Mlog
+import Mcolor
+from LoadingBars import slideBar
 
 assert __name__ == '__main__'
 
@@ -31,27 +31,27 @@ def loadFrames(frames, frame):
 def procPlacePaletteMode(X,Y, text):
 	#ProcLinks, Proc position
 	procLinks = []
-	procX, procY = X*blockWidth, YDivisions-Y*2-1
-	if Y >= YDivisions//2: procY += -height
+	procX, procY = X*blockWidth, divisionsY-Y*2-1
+	if Y >= divisionsY//2: procY += -height
 	for y in range(blockHeight):
 		for x in range(blockWidth):
 			procLinks.append(ProcessorLink(x,-y-Y*blockHeight-procY, f"sorter{x+y*blockWidth}"))
 	procLinks.append(ProcessorLink(blockWidth, 0, "processor1"))
 
-	schem.add_block(Block(Content.LOGIC_PROCESSOR, procX, procY, mlog.palette(X, Y, text, procLinks), 0))
+	schem.add_block(Block(Content.LOGIC_PROCESSOR, procX, procY, Mlog.palette(X, Y, text, procLinks), 0))
 
 def procPlaceCanvasMode(X,Y, text):
 	#ProcLinks, Proc position
 	procLinks = []
-	procX, procY = X*2-XDivisions, Y*2-YDivisions
-	if X >= XDivisions//2: procX += 3
+	procX, procY = X*2-divisionsX, Y*2-divisionsY
+	if X >= divisionsX//2: procX += 3
 	procLinks.append(ProcessorLink(-procX,-procY, "display1"))
 
 	if type(text) == tuple:
 		R, G, B = text
-		codeConf=mlog.RGB(X, Y, XDivisions, YDivisions, blockWidth, blockHeight, R, G, B, procLinks)
+		codeConf=Mlog.RGB(X, Y, divisionsX, divisionsY, blockWidth, blockHeight, R, G, B, procLinks)
 	else:
-		codeConf=mlog.canvas(X, Y, XDivisions, YDivisions, blockWidth, blockHeight, text, procLinks)
+		codeConf=Mlog.canvas(X, Y, divisionsX, divisionsY, blockWidth, blockHeight, text, procLinks)
 
 	schem.add_block(Block(Content.LOGIC_PROCESSOR, procX, procY, codeConf, 0))
 
@@ -79,8 +79,8 @@ parser.add_argument("-d", "--default", nargs="?", help="Use preset: 64x36, 32x6,
 
 parameters=parser.parse_args()
 [width, height] = parameters.xy
-[XDivisions, YDivisions] = parameters.XY
-width, height, XDivisions, YDivisions = int(width), int(height), int(XDivisions), int(YDivisions)
+[divisionsX, divisionsY] = parameters.XY
+width, height, divisionsX, divisionsY = int(width), int(height), int(divisionsX), int(divisionsY)
 frames, jumpedFrames = parameters.frames, parameters.jumpedFrames
 filename, save = parameters.filename, parameters.save
 
@@ -102,24 +102,24 @@ pixelsR = pixelsG = pixelsB = allPixel = pixelBlock = ""
 allPixelsR = pixelsR; allPixelsG = pixelsG; allPixelsB = pixelsB;
 
 #Channels
-blockWidth, blockHeight = int(width/XDivisions), int(height/YDivisions)
+blockWidth, blockHeight = int(width/divisionsX), int(height/divisionsY)
 
 #Pixels and Frames
 if jumpedFrames <= 1: jumpedFrames=1
 frames = frames//jumpedFrames
 totalPixels = width*height*frames
-PxPb = blockWidth*blockHeight*frames
-n = 0
+amountOfPixelsPerBlock = blockWidth*blockHeight*frames
+amountOfprocessedPixels = 0
 
 #Warnings
 attention(height%2 == 1, "Odd height")
-attention(YDivisions%2 == 1, "Odd YDivisions")
-attention(XDivisions%2 == 1, "Odd XDivisions")
-attention(width/XDivisions%1 != 0, f"Block width of {width/XDivisions} tiles")
-attention(height/YDivisions%1 != 0, f"Block width of {height/YDivisions} tiles")
-attention(XDivisions == width, "Width / Xdivisions = 1")
+attention(divisionsY%2 == 1, "Odd divisionsY")
+attention(divisionsX%2 == 1, "Odd divisionsX")
+attention(width/divisionsX%1 != 0, f"Block width of {width/divisionsX} tiles")
+attention(height/divisionsY%1 != 0, f"Block width of {height/divisionsY} tiles")
+attention(divisionsX == width, "Width / Xdivisions = 1")
 attention(flag_bottomProcs and height > 18, "Bottom and height>18")
-attention(PxPb > 16000, "Memory cap exceeded (16Kib Uncompressed)")
+attention(amountOfPixelsPerBlock > 16000, "Memory cap exceeded (16Kib Uncompressed)")
 
 #Images
 images = ["frame"+str(i*jumpedFrames+1)+".png" for i in range(0, frames)]
@@ -132,9 +132,9 @@ if flag_splitChannels: filenameTags += "--channels"
 if flag_bottomProcs: filenameTags += "--bottom"
 
 schem.set_tag('name', filename)
-print(f" |\n | selected parameters: {filename}: {width}x{height}, {XDivisions}x{YDivisions}, @{frames},{filenameTags.replace("--", " --")}")
+print(f" |\n | selected parameters: {filename}: {width}x{height}, {divisionsX}x{divisionsY}, @{frames},{filenameTags.replace("--", " --")}")
 print(" | Results will be saved in the same directory as frames. (Usually \033[38;2;144;164;255m~/home\033[0m or the \033[38;2;144;164;255mpng2mlog.py\033[0m directory)\n")
-filename += f"-{PxPb}pxpb-{YDivisions*XDivisions}blocks{filenameTags}"
+filename += f"-{amountOfPixelsPerBlock}pxpb-{divisionsY*divisionsX}blocks{filenameTags}"
 
 ### --- Main ---
 
@@ -149,7 +149,7 @@ if flag_applyPalette:
 	for x in range(width):
 		for y in range(height):
 			schem.add_block(Block(Content.SORTER, x, -y, None, 0)) #sorters
-	for i in range(YDivisions):
+	for i in range(divisionsY):
 		schem.add_block(Block(Content.ROUTER, width, i+1, None, 0))
 		schem.add_block(Block(Content.ROUTER, width, -i-height, None, 0)) #routers
 
@@ -166,23 +166,23 @@ else:
 
 #Loop
 #Render X -> Y -> i -> y -> x -> pixel
-for X in range(XDivisions):
-	for Y in range(YDivisions):
+for X in range(divisionsX):
+	for Y in range(divisionsY):
 		for i in range(frames):
 			for y in range(blockHeight):
 				for x in range(blockWidth):
 					pixel=tuple(frame[i].getpixel((x+X*blockWidth,y+Y*blockHeight))) #returns (r, g, b, a), values are 0 to 255.
 
-					if flag_applyPalette: pixelBlock += mcolor.matchToPal(pixel)
+					if flag_applyPalette: pixelBlock += Mcolor.matchToPal(pixel)
 					elif flag_splitChannels:
-						pixelUnicode = mcolor.tupleToASCII(pixel)
+						pixelUnicode = Mcolor.tupleToASCII(pixel)
 						pixelsR += pixelUnicode[0]; pixelsG += pixelUnicode[1]; pixelsB += pixelUnicode[2];
 					else:
-						pixelUnicode = mcolor.tupleToASCII(pixel)
+						pixelUnicode = Mcolor.tupleToASCII(pixel)
 						pixelBlock += pixelUnicode[0]+pixelUnicode[1]+pixelUnicode[2];
-		n += PxPb
+		amountOfprocessedPixels += amountOfPixelsPerBlock
 		t2 = default_timer()
-		print(f" {slideBar(n/totalPixels, 30, "|", ".")} {n} / {totalPixels} - {round(t2-t1, 2)}s", end="\r")
+		print(f" {slideBar(amountOfprocessedPixels/totalPixels, 30, "|", ".")} {n} / {totalPixels} - {round(t2-t1, 2)}s", end="\r")
 
 		#Add and reset at block
 		allPixel += pixelBlock+"\n\n"
