@@ -5,8 +5,7 @@ assert __name__ != '__main__'
 
 ### --- Def ---
 
-def pixelToASCII(pixel):
-	return convertToASCII(pixel[0]), convertToASCII(pixel[1]), convertToASCII(pixel[2])
+def tupleToASCII(pixel): return [convertToASCII(pixel[i]) for i in range(3)]
 
 def convertToASCII(color):
 	colorUnicode = round(color*colorRange+colorOffset)

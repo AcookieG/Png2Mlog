@@ -25,7 +25,7 @@ def loadFrames(frames, frame):
 	for i in range(frames):
 		with Image.open(images[i]) as frame[i]:
 			frame[i] = frame[i].resize((width,height))
-		print(f" {slideBar(i/frames, 15, "--", "..")} {i} / {frames}", end = "\r")
+		print(f" {slideBar(i/frames, 10, "--", "..")} {i} / {frames}", end = "\r")
 	return frame
 
 def procPlacePaletteMode(X,Y, text):
@@ -182,10 +182,10 @@ for X in range(XDivisions):
 					pixel=tuple(frame[i].getpixel((x+X*blockWidth,y+Y*blockHeight))) #returns (r, g, b, a) with rgba<256.
 					if applyPalette: pixelBlock += mcolor.matchToPal(pixel)
 					elif splitChannels:
-						pixelUnicode = mcolor.pixelToASCII(pixel)
+						pixelUnicode = mcolor.tupleToASCII(pixel)
 						pixelsR += pixelUnicode[0]; pixelsG += pixelUnicode[1]; pixelsB += pixelUnicode[2];
 					else:
-						pixelUnicode = mcolor.pixelToASCII(pixel)
+						pixelUnicode = mcolor.tupleToASCII(pixel)
 						pixelBlock += pixelUnicode[0]+pixelUnicode[1]+pixelUnicode[2];
 		n += PxPb
 		t2 = default_timer()
