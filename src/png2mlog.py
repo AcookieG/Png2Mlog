@@ -11,37 +11,28 @@ import mlog
 import mcolor
 from loadingBars import slideBar
 
-assert __name__=='__main__'
+assert __name__ == '__main__'
 
 ### --- Def ---
 
 def attention(issue, text):
-	if issue:
-		if str(input(f'''\033[38;2;255;144;12mWARNING!\033[0m
+	if issue and not str(input(f'''\033[38;2;255;144;12mWARNING!\033[0m
  | An issue with your parameters has been found: {text}
  | This may lead to an error.
- | Continue? (Y/n)''')).upper()=="Y": 0
-		else: print(" | Parameters are being discarded."); return False
-	return True
-
-def attentionCheck(attentionList):
-	for elem in attentionList:
-		if not elem:
-			return False
-	return True
+ | Continue? (Y/n)''')).upper() == "Y": assert False, text
 
 def loadFrames(frames, frame):
 	for i in range(frames):
 		with Image.open(images[i]) as frame[i]:
-			frame[i]=frame[i].resize((width,height))
-		print(f" {slideBar(i/frames, 15, "--", "..")} {i} / {frames}", end="\r")
+			frame[i] = frame[i].resize((width,height))
+		print(f" {slideBar(i/frames, 15, "--", "..")} {i} / {frames}", end = "\r")
 	return frame
 
 def procPlacePaletteMode(X,Y, text):
 	#ProcLinks, Proc position
-	procLinks=[]
+	procLinks = []
 	procX, procY = X*blockWidth, YDivisions-Y*2-1
-	if Y>=YDivisions//2: procY += -height
+	if Y >= YDivisions//2: procY += -height
 	for y in range(blockHeight):
 		for x in range(blockWidth):
 			procLinks.append(ProcessorLink(x,-y-Y*blockHeight-procY, f"sorter{x+y*blockWidth}"))
@@ -51,9 +42,9 @@ def procPlacePaletteMode(X,Y, text):
 
 def procPlaceCanvasMode(X,Y, text):
 	#ProcLinks, Proc position
-	procLinks=[]
+	procLinks = []
 	procX, procY = X*2-XDivisions, Y*2-YDivisions
-	if X>=XDivisions//2: procX+=3
+	if X >= XDivisions//2: procX += 3
 	procLinks.append(ProcessorLink(-procX,-procY, "display1"))
 
 	if type(text) == tuple:
@@ -70,7 +61,7 @@ def procPlaceCanvasMode(X,Y, text):
 
 schem = Schematic()
 schem.set_tag('description', 'By [pink]A[salmon]K[orange]a[gold]y[yellow]oC[]o[]o[]k[]ie[]')
-parser = argparse.ArgumentParser(prog="Png to MLog",description="Play mp4 videos in with Mindustry's processors")
+parser = argparse.ArgumentParser(prog = "Png to MLog",description = "Play mp4 videos in with Mindustry's processors")
 
 #Parse
 
@@ -106,61 +97,58 @@ if applyPalette: splitChannels=False
 ### --- Variables ---
 
 #Color
-allPixelsPercent=[]
-pixelsR=pixelsG=pixelsB=allPixel=pixelBlock=""
-allPixelsR=pixelsR; allPixelsG=pixelsG; allPixelsB=pixelsB;
+allPixelsPercent = []
+pixelsR = pixelsG = pixelsB = allPixel = pixelBlock = ""
+allPixelsR = pixelsR; allPixelsG = pixelsG; allPixelsB = pixelsB;
 
 #Channels
 blockWidth, blockHeight = int(width/XDivisions), int(height/YDivisions)
 
 #Pixels and Frames
-if jumpedFrames<=1: jumpedFrames=1
-frames=frames//jumpedFrames
-totalPixels=width*height*frames
-PxPb=blockWidth*blockHeight*frames
-n=0
+if jumpedFrames <= 1: jumpedFrames=1
+frames = frames//jumpedFrames
+totalPixels = width*height*frames
+PxPb = blockWidth*blockHeight*frames
+n = 0
 
 #Warnings
-attentionList=[
-attention(height%2==1, "Odd height"),
-attention(YDivisions%2==1, "Odd YDivisions"),
-attention(XDivisions%2==1, "Odd XDivisions"),
+attention(height%2 == 1, "Odd height"),
+attention(YDivisions%2 == 1, "Odd YDivisions"),
+attention(XDivisions%2 == 1, "Odd XDivisions"),
 
 attention(width/XDivisions%1 != 0, f"Block width of {width/XDivisions} tiles"),
 attention(height/YDivisions%1 != 0, f"Block width of {height/YDivisions} tiles"),
 
-attention(XDivisions==width, "Width / Xdivisions = 1"),
-attention(bottomProcs and height>18, "Bottom and height>18"),
-attention(PxPb>16000, "Memory cap exceeded (16Kib Uncompressed)")
-]
-assert attentionCheck(attentionList)
+attention(XDivisions == width, "Width / Xdivisions = 1"),
+attention(bottomProcs and height > 18, "Bottom and height>18"),
+attention(PxPb > 16000, "Memory cap exceeded (16Kib Uncompressed)")
 
 #Images
-images=["frame"+str(i*jumpedFrames+1)+".png" for i in range(0, frames)]
-frame=[None for i in range(0, frames)]
+images = ["frame"+str(i*jumpedFrames+1)+".png" for i in range(0, frames)]
+frame = [None for i in range(0, frames)]
 
 #Filename
-filenameTags=""
+filenameTags = ""
 if applyPalette:
-	palette=" --palette"
-	filenameTags+="--palette"
-else: palette="";
+	palette = " --palette"
+	filenameTags += "--palette"
+else: palette = "";
 if splitChannels:
-	channels=" --channels"
-	filenameTags+="--channels"
-else: channels="";
+	channels = " --channels"
+	filenameTags += "--channels"
+else: channels = "";
 if bottomProcs and palette:
-	bottom=" --bottom"
-	filenameTags+="--bottom"
-else: bottom="";
+	bottom = " --bottom"
+	filenameTags += "--bottom"
+else: bottom = "";
 schem.set_tag('name', filename)
 print(f" |\n | selected parameters: {filename}: {width}x{height}, {XDivisions}x{YDivisions}, @{frames},{channels}{palette}{bottom}")
 print(" | Results will be saved in the same directory as frames. (Usually \033[38;2;144;164;255m~/home\033[0m or the \033[38;2;144;164;255mpng2mlog.py\033[0m directory)\n")
-filename+=f"-{PxPb}pxpb-{YDivisions*XDivisions}blocks{filenameTags}"
+filename += f"-{PxPb}pxpb-{YDivisions*XDivisions}blocks{filenameTags}"
 
 ### --- Main ---
 
-t1=default_timer()
+t1 = default_timer()
 print("Loading...")
 frame=loadFrames(frames, frame)
 t2=default_timer()
@@ -194,19 +182,19 @@ for X in range(XDivisions):
 			for y in range(blockHeight):
 				for x in range(blockWidth):
 					pixel=tuple(frame[i].getpixel((x+X*blockWidth,y+Y*blockHeight))) #returns (r, g, b, a) with rgba<256.
-					if applyPalette: pixelBlock+=mcolor.matchToPal(pixel)
+					if applyPalette: pixelBlock += mcolor.matchToPal(pixel)
 					elif splitChannels:
-						pixelUnicode=mcolor.pixelToASCII(pixel)
-						pixelsR+=pixelUnicode[0]; pixelsG+=pixelUnicode[1]; pixelsB+=pixelUnicode[2];
+						pixelUnicode = mcolor.pixelToASCII(pixel)
+						pixelsR += pixelUnicode[0]; pixelsG += pixelUnicode[1]; pixelsB += pixelUnicode[2];
 					else:
-						pixelUnicode=mcolor.pixelToASCII(pixel)
-						pixelBlock+=pixelUnicode[0]+pixelUnicode[1]+pixelUnicode[2];
-		n+=PxPb
-		t2=default_timer()
+						pixelUnicode = mcolor.pixelToASCII(pixel)
+						pixelBlock += pixelUnicode[0]+pixelUnicode[1]+pixelUnicode[2];
+		n += PxPb
+		t2 = default_timer()
 		print(f" {slideBar(n/totalPixels, 30, "|", ".")} {n} / {totalPixels} - {round(t2-t1, 2)}s", end="\r")
 
 		#Add and reset at block
-		allPixel+=pixelBlock+"\n\n"
+		allPixel += pixelBlock+"\n\n"
 
 		#MLog Palette + Schematic
 		if applyPalette: procPlacePaletteMode(X, Y, pixelBlock)
@@ -217,12 +205,12 @@ for X in range(XDivisions):
 		#Mlog RGB
 		else:
 			procPlaceCanvasMode(X, Y, (pixelsR, pixelsG, pixelsB))
-			allPixelsR+=pixelsR; allPixelsG+=pixelsG; allPixelsB+=pixelsB;
-			pixelsR=pixelsG=pixelsB=""
+			allPixelsR += pixelsR; allPixelsG += pixelsG; allPixelsB += pixelsB;
+			pixelsR = pixelsG = pixelsB = ""
 
-		pixelBlock=""
+		pixelBlock = ""
 
-if splitChannels: allPixel=allPixelsR+"\n\n"+allPixelsG+"\n\n"+allPixelsB
+if splitChannels: allPixel = allPixelsR+"\n\n"+allPixelsG+"\n\n"+allPixelsB
 
 print(f"All done! - {round(t2-t1, 2)}s OwO                                               ")
 
