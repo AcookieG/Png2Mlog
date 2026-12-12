@@ -214,6 +214,3 @@ with open(filename+".msch", "wb") as m:
 with open(filename+".txt", "w") as f:
 	f.write(allPixel)
 	print(f"Colors saved under",f"\033[38;2;144;164;255m{filename}.txt\033[0m")
-
-
-
