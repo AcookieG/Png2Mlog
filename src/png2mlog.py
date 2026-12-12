@@ -71,9 +71,9 @@ parser.add_argument("-f", "--frames", nargs="?", help="Amount of frames. int", d
 parser.add_argument("-j", "--jump", nargs="?", help="Frame jump size. int", dest="jumpedFrames", default=1, type=int)
 
 parser.add_argument("-o", "--output", "--filename", nargs="?", dest="filename", default="!name", type=str)
-parser.add_argument("-c", "--channels", nargs="?", help="Split R, G and B color channels in three strings. bool", dest="splitChannels", default=False, type=bool)
-parser.add_argument("-p", "--palette", nargs="?", help="Do not apply Mindustry's 22 sorter colors. bool", dest="applyPalette", default=True, type=bool)
-parser.add_argument("-b", "--bottom", nargs="?", help="Have all the processors only at the bottom of the image. Ignore if the height is above 18. Only works if --palette is True. bool", dest="bottomProcs", default=False, type=bool)
+parser.add_argument("-c", "--channels", nargs="?", help="Split R, G and B color channels in three strings. bool", dest="flag_splitChannels", default=False, type=bool)
+parser.add_argument("-p", "--palette", nargs="?", help="Do not apply Mindustry's 22 sorter colors. bool", dest="flag_applyPalette", default=True, type=bool)
+parser.add_argument("-b", "--bottom", nargs="?", help="Have all the processors only at the bottom of the image. Ignore if the height is above 18. Only works if --palette is True. bool", dest="flag_bottomProcs", default=False, type=bool)
 parser.add_argument("-s", "--schematic", "--save", nargs="?", help="Save schematic as .schm file. bool", dest="save", default=False, type=bool)
 parser.add_argument("-d", "--default", nargs="?", help="Use preset: 64x36, 32x6, 250, @1.  bool", type=bool)
 
@@ -84,14 +84,14 @@ width, height, XDivisions, YDivisions = int(width), int(height), int(XDivisions)
 frames, jumpedFrames = parameters.frames, parameters.jumpedFrames
 filename, save = parameters.filename, parameters.save
 
-if parameters.splitChannels != False: splitChannels = True
-else: splitChannels = False
-if parameters.applyPalette != True: applyPalette = False
-else: applyPalette = True
-if parameters.bottomProcs != False: bottomProcs = True
-else: bottomProcs = False
+if parameters.flag_splitChannels != False: flag_splitChannels = True
+else: flag_splitChannels = False
+if parameters.flag_applyPalette != True: flag_applyPalette = False
+else: flag_applyPalette = True
+if parameters.flag_bottomProcs != False: flag_bottomProcs = True
+else: flag_bottomProcs = False
 
-if applyPalette: splitChannels=False
+if flag_applyPalette: splitChannels=False
 
 
 ### --- Variables ---
@@ -118,7 +118,7 @@ attention(XDivisions%2 == 1, "Odd XDivisions")
 attention(width/XDivisions%1 != 0, f"Block width of {width/XDivisions} tiles")
 attention(height/YDivisions%1 != 0, f"Block width of {height/YDivisions} tiles")
 attention(XDivisions == width, "Width / Xdivisions = 1")
-attention(bottomProcs and height > 18, "Bottom and height>18")
+attention(flag_bottomProcs and height > 18, "Bottom and height>18")
 attention(PxPb > 16000, "Memory cap exceeded (16Kib Uncompressed)")
 
 #Images
@@ -127,20 +127,12 @@ frame = [None for i in range(0, frames)]
 
 #Filename
 filenameTags = ""
-if applyPalette:
-	palette = " --palette"
-	filenameTags += "--palette"
-else: palette = "";
-if splitChannels:
-	channels = " --channels"
-	filenameTags += "--channels"
-else: channels = "";
-if bottomProcs and palette:
-	bottom = " --bottom"
-	filenameTags += "--bottom"
-else: bottom = "";
+if flag_applyPalette: filenameTags += "--palette"
+if flag_splitChannels: filenameTags += "--channels"
+if flag_bottomProcs: filenameTags += "--bottom"
+
 schem.set_tag('name', filename)
-print(f" |\n | selected parameters: {filename}: {width}x{height}, {XDivisions}x{YDivisions}, @{frames},{channels}{palette}{bottom}")
+print(f" |\n | selected parameters: {filename}: {width}x{height}, {XDivisions}x{YDivisions}, @{frames},{filenameTags.replace("--", " --")}")
 print(" | Results will be saved in the same directory as frames. (Usually \033[38;2;144;164;255m~/home\033[0m or the \033[38;2;144;164;255mpng2mlog.py\033[0m directory)\n")
 filename += f"-{PxPb}pxpb-{YDivisions*XDivisions}blocks{filenameTags}"
 
@@ -153,7 +145,7 @@ t2=default_timer()
 print(f"Loaded {frames}/{frames}, {round(t2-t1, 2)}s                                               \n")
 
 #applyPalette extras
-if applyPalette:
+if flag_applyPalette:
 	for x in range(width):
 		for y in range(height):
 			schem.add_block(Block(Content.SORTER, x, -y, None, 0)) #sorters
@@ -179,9 +171,10 @@ for X in range(XDivisions):
 		for i in range(frames):
 			for y in range(blockHeight):
 				for x in range(blockWidth):
-					pixel=tuple(frame[i].getpixel((x+X*blockWidth,y+Y*blockHeight))) #returns (r, g, b, a) with rgba<256.
-					if applyPalette: pixelBlock += mcolor.matchToPal(pixel)
-					elif splitChannels:
+					pixel=tuple(frame[i].getpixel((x+X*blockWidth,y+Y*blockHeight))) #returns (r, g, b, a), values are 0 to 255.
+
+					if flag_applyPalette: pixelBlock += mcolor.matchToPal(pixel)
+					elif flag_splitChannels:
 						pixelUnicode = mcolor.tupleToASCII(pixel)
 						pixelsR += pixelUnicode[0]; pixelsG += pixelUnicode[1]; pixelsB += pixelUnicode[2];
 					else:
@@ -195,10 +188,10 @@ for X in range(XDivisions):
 		allPixel += pixelBlock+"\n\n"
 
 		#MLog Palette + Schematic
-		if applyPalette: procPlacePaletteMode(X, Y, pixelBlock)
+		if flag_applyPalette: procPlacePaletteMode(X, Y, pixelBlock)
 
 		#Mlog
-		elif not splitChannels: procPlaceCanvasMode(X, Y, pixelBlock)
+		elif not flag_splitChannels: procPlaceCanvasMode(X, Y, pixelBlock)
 
 		#Mlog RGB
 		else:
@@ -208,7 +201,7 @@ for X in range(XDivisions):
 
 		pixelBlock = ""
 
-if splitChannels: allPixel = allPixelsR+"\n\n"+allPixelsG+"\n\n"+allPixelsB
+if flag_splitChannels: allPixel = allPixelsR+"\n\n"+allPixelsG+"\n\n"+allPixelsB
 
 print(f"All done! - {round(t2-t1, 2)}s OwO                                               ")
 
