@@ -9,6 +9,7 @@ from pymsch import Block, Content, Schematic, ProcessorLink
 import argparse
 import Mlog
 import Mcolor
+import ConsoleColors
 from LoadingBars import slideBar
 
 assert __name__ == '__main__'
@@ -16,10 +17,10 @@ assert __name__ == '__main__'
 ### --- Def ---
 
 def attention(issue, text):
-	if issue and not str(input(f'''\033[38;2;255;144;12mWARNING!\033[0m
+	if issue and not str(input(f'''{ConsoleColors.red}WARNING!{ConsoleColors.default}
  | An issue with your parameters has been found: {text}
  | This may lead to an error.
- | Proceed? (Y/n)''')).upper() == "Y": assert False, text #Deltarune funny
+ | Proceed? (Y/n)''')).upper() == "Y": assert False, text #Deltarune funny proceed
 
 def loadFrames(frames, frame):
 	for i in range(frames):
