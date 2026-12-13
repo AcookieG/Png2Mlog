@@ -25,7 +25,7 @@ def loadFrames(frames, frame):
 	for i in range(frames):
 		with Image.open(images[i]) as frame[i]:
 			frame[i] = frame[i].resize((width,height))
-		print(f" {slideBar(i/frames, 10, "--", "..")} {i} / {frames}", end = "\r")
+		print(f" {slideBar(i/frames, 10, "--", "..")} frame {i} / {frames}", end = "\r")
 	return frame
 
 def procPlacePaletteMode(X,Y, text):
@@ -173,8 +173,7 @@ for X in range(divisionsX):
 		for i in range(frames):
 			for y in range(blockHeight):
 				for x in range(blockWidth):
-					pixel=tuple(frame[i].getpixel((x+X*blockWidth,y+Y*blockHeight))) #returns (r, g, b, a), values are 0 to 255.
-
+					pixel=frame[i].getpixel((x+X*blockWidth,y+Y*blockHeight)) #returns (r, g, b, a), values are 0 to 255.
 					if flag_applyPalette: pixelBlock += Mcolor.matchToPal(pixel)
 					elif flag_splitChannels:
 						pixelsR += Mcolor.convertToASCII(pixel[0])
@@ -184,7 +183,7 @@ for X in range(divisionsX):
 						pixelBlock += Mcolor.tupleToASCIIstring(pixel)
 		amountOfprocessedPixels += amountOfPixelsPerBlock
 		t2 = default_timer()
-		print(f" {slideBar(amountOfprocessedPixels/totalPixels, 30, "|", ".")} {amountOfprocessedPixels} / {totalPixels} - {round(t2-t1, 2)}s", end="\r")
+		print(f" {slideBar(amountOfprocessedPixels/totalPixels, 30, "|", ".")}  {amountOfprocessedPixels} / {totalPixels} - {round(t2-t1, 2)}s", end="\r")
 
 		#Add and reset at block
 		allPixel += pixelBlock+"\n\n"
