@@ -74,7 +74,7 @@ def procPlaceCanvasMode(X,Y, text):
 
 schem = Schematic()
 schem.set_tag('description', 'By [pink]A[salmon]K[orange]a[gold]y[yellow]oC[]o[]o[]k[]ie[]')
-parser = argparse.ArgumentParser(prog = "Png to MLog", description = "Play mp4 videos in with Mindustry's processors")
+parser = argparse.ArgumentParser(prog = "Png to MLog", description = "Play mp4 videos with Mindustry's processors")
 
 #Parse
 
