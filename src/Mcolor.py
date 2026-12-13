@@ -5,7 +5,9 @@ assert __name__ != '__main__'
 
 ### --- Def ---
 
-def tupleToASCII(pixel): return [convertToASCII(pixel[i]) for i in range(3)]
+def tupleToASCIIstring(pixel): return convertToASCII(pixel[0])+convertToASCII(pixel[1])+convertToASCII(pixel[2])
+
+def tupleToASCIIlist(pixel): return [convertToASCII(pixel[0]), convertToASCII(pixel[1]), convertToASCII(pixel[2])]
 
 def convertToASCII(color):
 	colorUnicode = round(color*colorRange+colorOffset)
@@ -16,8 +18,7 @@ def matchToPal(pixel):
 	shortest = 197000
 	pickedColor = count = 0
 	r = pixel[0]; g = pixel[1]; b = pixel[2];
-	for elem in strPal:
-		(rPal, gPal, bPal) = elem
+	for (rPal, gPal, bPal) in strPal:
 		distance = (r-rPal)**2+(g-gPal)**2+(b-bPal)**2
 		if distance < shortest:
 			shortest = distance

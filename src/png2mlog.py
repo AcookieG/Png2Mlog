@@ -177,11 +177,11 @@ for X in range(divisionsX):
 
 					if flag_applyPalette: pixelBlock += Mcolor.matchToPal(pixel)
 					elif flag_splitChannels:
-						pixelUnicode = Mcolor.tupleToASCII(pixel)
-						pixelsR += pixelUnicode[0]; pixelsG += pixelUnicode[1]; pixelsB += pixelUnicode[2];
+						pixelsR += Mcolor.convertToASCII(pixel[0])
+						pixelsG += Mcolor.convertToASCII(pixel[1])
+						pixelsB += Mcolor.convertToASCII(pixel[2])
 					else:
-						pixelUnicode = Mcolor.tupleToASCII(pixel)
-						pixelBlock += pixelUnicode[0]+pixelUnicode[1]+pixelUnicode[2];
+						pixelBlock += Mcolor.tupleToASCIIstring(pixel)
 		amountOfprocessedPixels += amountOfPixelsPerBlock
 		t2 = default_timer()
 		print(f" {slideBar(amountOfprocessedPixels/totalPixels, 30, "|", ".")} {amountOfprocessedPixels} / {totalPixels} - {round(t2-t1, 2)}s", end="\r")
