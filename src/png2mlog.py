@@ -35,10 +35,17 @@ def procPlacePaletteMode(X,Y, text):
 	if Y >= divisionsY//2: procY += -height
 	for y in range(blockHeight):
 		for x in range(blockWidth):
-			procLinks.append(ProcessorLink(x,-y-Y*blockHeight-procY, f"sorter{x+y*blockWidth}"))
+			procLinks.append(
+				ProcessorLink(
+					x,
+					-y-Y*blockHeight-procY,
+					f"sorter{x+y*blockWidth}"
+			))
 	procLinks.append(ProcessorLink(blockWidth, 0, "processor1"))
 
-	schem.add_block(Block(Content.LOGIC_PROCESSOR, procX, procY, Mlog.palette(X, Y, text, procLinks), 0))
+	schem.add_block(Block(
+		Content.LOGIC_PROCESSOR, procX, procY, Mlog.palette(X, Y, text, procLinks), 0
+		))
 
 def procPlaceCanvasMode(X,Y, text):
 	#ProcLinks, Proc position
@@ -49,11 +56,17 @@ def procPlaceCanvasMode(X,Y, text):
 
 	if type(text) == tuple:
 		R, G, B = text
-		codeConf = Mlog.RGB(X, Y, divisionsX, divisionsY, blockWidth, blockHeight, R, G, B, procLinks)
+		codeConf = Mlog.RGB(
+			X, Y, divisionsX, divisionsY, blockWidth, blockHeight, R, G, B, procLinks
+		)
 	else:
-		codeConf = Mlog.canvas(X, Y, divisionsX, divisionsY, blockWidth, blockHeight, text, procLinks)
+		codeConf = Mlog.canvas(
+			X, Y, divisionsX, divisionsY, blockWidth, blockHeight, text, procLinks
+		)
 
-	schem.add_block(Block(Content.LOGIC_PROCESSOR, procX, procY, codeConf, 0))
+	schem.add_block(Block(
+		Content.LOGIC_PROCESSOR, procX, procY, codeConf, 0
+		))
 
 ### --- Init ---
 
@@ -61,7 +74,7 @@ def procPlaceCanvasMode(X,Y, text):
 
 schem = Schematic()
 schem.set_tag('description', 'By [pink]A[salmon]K[orange]a[gold]y[yellow]oC[]o[]o[]k[]ie[]')
-parser = argparse.ArgumentParser(prog = "Png to MLog",description = "Play mp4 videos in with Mindustry's processors")
+parser = argparse.ArgumentParser(prog = "Png to MLog", description = "Play mp4 videos in with Mindustry's processors")
 
 #Parse
 
