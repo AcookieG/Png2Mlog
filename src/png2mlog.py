@@ -1,7 +1,7 @@
 #(By AcookieG / AKayoCookie, 2026)
-# Frames should be named frame1, frame2 ...
-# please have widths and heights be divisible by your X,Y divisons :3
-# Please have divisions be a multiple of 2
+#Frames should be named frame1, frame2 ...
+#please have widths and heights be divisible by your X,Y divisons :3
+#Please have divisions be a multiple of 2
 
 from PIL import Image
 from timeit import default_timer
@@ -187,6 +187,7 @@ for X in range(divisionsX):
 			for y in range(blockHeight):
 				for x in range(blockWidth):
 					pixel=frame[i].getpixel((x+X*blockWidth,y+Y*blockHeight)) #returns (r, g, b, a), values are 0 to 255.
+
 					if flag_applyPalette: pixelBlock += Mcolor.matchToPal(pixel)
 					elif flag_splitChannels:
 						pixelsR += Mcolor.convertToASCII(pixel[0])
@@ -194,6 +195,7 @@ for X in range(divisionsX):
 						pixelsB += Mcolor.convertToASCII(pixel[2])
 					else:
 						pixelBlock += Mcolor.tupleToASCIIstring(pixel)
+
 		amountOfprocessedPixels += amountOfPixelsPerBlock
 		t2 = default_timer()
 		print(f" {slideBar(amountOfprocessedPixels/totalPixels, 30, "|", ".")}  {amountOfprocessedPixels} / {totalPixels} - {round(t2-t1, 2)}s", end="\r")
