@@ -1,7 +1,7 @@
 #(By AcookieG / AKayoCookie, 2026)
 #Frames should be named frame1, frame2 ...
-#please have widths and heights be divisible by your X,Y divisons :3
-#Please have divisions be a multiple of 2
+#please have widths and heights be divisible by X,Y :3
+#Please have X,Y be multiples of 2
 
 from PIL import Image
 from timeit import default_timer
@@ -9,7 +9,7 @@ from pymsch import Block, Content, Schematic, ProcessorLink
 import argparse
 import Mlog
 import Mcolor
-from LoadingBars import slideBar
+import LoadingBars
 
 assert __name__ == '__main__'
 
@@ -25,7 +25,7 @@ def loadFrames(frames, frame):
 	for i in range(frames):
 		with Image.open(images[i]) as frame[i]:
 			frame[i] = frame[i].resize((width,height))
-		print(f" {slideBar(i/frames, 10, "--", "..")} frame {i} / {frames}", end = "\r")
+		print(f" {LoadingBars.slideBar(i/frames, 10, "--", "..")} frame {i} / {frames}", end = "\r")
 	return frame
 
 def procPlacePaletteMode(X,Y, text):
@@ -47,10 +47,21 @@ def procPlacePaletteMode(X,Y, text):
 		Content.LOGIC_PROCESSOR, procX, procY, Mlog.palette(X, Y, text, procLinks), 0
 		))
 
-def procPlaceCanvasMode(X,Y, text):
+def procPlaceCanvasMode(X,Y, text, size):
 	#ProcLinks, Proc position
 	procLinks = []
-	procX, procY = X*2-divisionsX, Y*2-divisionsY
+	trueSize = size
+	if size == 0:
+		procType = Content.WORLD_PROCESSOR
+		trueSize = 1
+	elif size == 1:
+		procType = Content.MICRO_PROCESSOR
+	elif size == 2:
+		procType = Content.LOGIC_PROCESSOR
+	else:
+		procType = Content.HYPER_PROCESSOR
+
+	procX, procY = (X-divisionsX//2)*trueSize, (Y-divisionsY//2)*trueSize
 	if X >= divisionsX//2: procX += 3
 	procLinks.append(ProcessorLink(-procX,-procY, "display1"))
 
@@ -63,20 +74,21 @@ def procPlaceCanvasMode(X,Y, text):
 		codeConf = Mlog.canvas(
 			X, Y, divisionsX, divisionsY, blockWidth, blockHeight, text, procLinks
 		)
-
+	if size == 3:
+		schem.add_block(Block(Content.LIQUID_SOURCE, procX, procY+2, Content.CRYOFLUID, 0))
 	schem.add_block(Block(
-		Content.LOGIC_PROCESSOR, procX, procY, codeConf, 0
+		procType, procX, procY, codeConf, 0
 		))
 
-### --- Init ---
+
+### --- Variables ---
 
 #schem
-
 schem = Schematic()
 schem.set_tag('description', 'By [pink]A[salmon]K[orange]a[gold]y[yellow]oC[]o[]o[]k[]ie[]')
-parser = argparse.ArgumentParser(prog = "Png to MLog", description = "Play mp4 videos with Mindustry's processors")
 
 #Parse
+parser = argparse.ArgumentParser(prog = "Png to MLog", description = "Play mp4 videos with Mindustry's processors")
 
 parser.add_argument("--xy", nargs=2, help="Width, Height. int int", dest="xy", default=(64,36), type=str)
 parser.add_argument("--XY", nargs=2, help="Length-wise divisions, Cross-wise divisions. int int", dest="XY", default=(32,6), type=str)
@@ -100,16 +112,11 @@ filename, save = parameters.filename, parameters.save
 if parameters.flag_splitChannels != False: flag_splitChannels = True
 else: flag_splitChannels = False
 if parameters.flag_applyPalette != True: flag_applyPalette = False
-else: flag_applyPalette = True
+else: flag_applyPalette = True; splitChannels = False
 if parameters.flag_bottomProcs != False: flag_bottomProcs = True
 else: flag_bottomProcs = False
 
-if flag_applyPalette: splitChannels=False
-
-
-### --- Variables ---
-
-#Color
+#Pixels
 allPixelsPercent = []
 pixelsR = pixelsG = pixelsB = allPixel = pixelBlock = ""
 allPixelsR = pixelsR; allPixelsG = pixelsG; allPixelsB = pixelsB;
@@ -133,12 +140,15 @@ attention(width/divisionsX%1 != 0, f"Block width of {width/divisionsX} tiles")
 attention(height/divisionsY%1 != 0, f"Block width of {height/divisionsY} tiles")
 
 attention(divisionsX == width, "Width / Xdivisions = 1")
-attention(flag_bottomProcs and height > 18, "Bottom and height>18")
+attention(flag_bottomProcs and height > 18, "Bottom and height > 18")
 attention(amountOfPixelsPerBlock > 16000, "Memory cap exceeded (16Kib Uncompressed)")
 
 #Images
 images = ["frame"+str(i*jumpedFrames+1)+".png" for i in range(0, frames)]
 frame = [None for i in range(0, frames)]
+
+#Procs
+procsPlaced = 0
 
 #Filename
 filenameTags = ""
@@ -150,6 +160,7 @@ schem.set_tag('name', filename)
 print(f" |\n | selected parameters: {filename}: {width}x{height}, {divisionsX}x{divisionsY}, @{frames},{filenameTags.replace("--", " --")}")
 print(" | Results will be saved in the same directory as frames. (Usually \033[38;2;144;164;255m~/home\033[0m or the \033[38;2;144;164;255mpng2mlog.py\033[0m directory)\n")
 filename += f"-{amountOfPixelsPerBlock}pxpb-{divisionsY*divisionsX}blocks{filenameTags}"
+
 
 ### --- Main ---
 
@@ -184,9 +195,10 @@ else:
 for X in range(divisionsX):
 	for Y in range(divisionsY):
 		for i in range(frames):
+			currentFrame = frame[i]
 			for y in range(blockHeight):
 				for x in range(blockWidth):
-					pixel=frame[i].getpixel((x+X*blockWidth,y+Y*blockHeight)) #returns (r, g, b, a), values are 0 to 255.
+					pixel=currentFrame.getpixel((x+X*blockWidth,y+Y*blockHeight)) #returns (r, g, b, a), values are 0 to 255.
 
 					if flag_applyPalette: pixelBlock += Mcolor.matchToPal(pixel)
 					elif flag_splitChannels:
@@ -198,7 +210,7 @@ for X in range(divisionsX):
 
 		amountOfprocessedPixels += amountOfPixelsPerBlock
 		t2 = default_timer()
-		print(f" {slideBar(amountOfprocessedPixels/totalPixels, 30, "|", ".")}  {amountOfprocessedPixels} / {totalPixels} - {round(t2-t1, 2)}s", end="\r")
+		print(f" {LoadingBars.slideBar(amountOfprocessedPixels/totalPixels, 30, "|", ".")}  {amountOfprocessedPixels} / {totalPixels} - {round(t2-t1, 2)}s", end="\r")
 
 		#Add and reset at block
 		allPixel += pixelBlock+"\n\n"
@@ -207,11 +219,12 @@ for X in range(divisionsX):
 		if flag_applyPalette: procPlacePaletteMode(X, Y, pixelBlock)
 
 		#Mlog
-		elif not flag_splitChannels: procPlaceCanvasMode(X, Y, pixelBlock)
+		elif not flag_splitChannels: procPlaceCanvasMode(X, Y, pixelBlock, 2)
 
 		#Mlog RGB
 		else:
-			procPlaceCanvasMode(X, Y, (pixelsR, pixelsG, pixelsB))
+			procPlaceCanvasMode(X, Y, (pixelsR, pixelsG, pixelsB), 2)
+			procsPlaced += 1
 			allPixelsR += pixelsR; allPixelsG += pixelsG; allPixelsB += pixelsB;
 			pixelsR = pixelsG = pixelsB = ""
 

@@ -5,8 +5,8 @@ assert __name__ != '__main__'
 
 ### --- Def ---
 
-def snakeBar(percent, length, text, space, apple, mouth, frequency): #Slow but cute
-	bar = ""
+def snakeBar(percent, length, text, text2, apple, mouth, frequency): #Slow but cute
+	bar = "["
 	progress = round(percent*length)
 
 	for i in range(progress): bar += text
@@ -16,15 +16,15 @@ def snakeBar(percent, length, text, space, apple, mouth, frequency): #Slow but c
 
 	for i in range(length-progress):
 		if (i+progress)%frequency == 0: bar += apple
-		else: bar += space
+		else: bar += text2
 
-	return f"[{bar}]"
+	return bar+"]"
 
 def slideBar(percent, length, text, text2):
-	bar = ""
+	bar = "["
 	progress = round(percent*length)
 
 	for i in range(progress): bar += text
 	for i in range(length-progress): bar += text2
 
-	return f"[{bar}]"
+	return bar+"]"
