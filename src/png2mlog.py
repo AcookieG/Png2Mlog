@@ -94,27 +94,49 @@ parser.add_argument("--xy", nargs=2, help="Width, Height. int int", dest="xy", d
 parser.add_argument("--XY", nargs=2, help="Length-wise divisions, Cross-wise divisions. int int", dest="XY", default=(32,6), type=str)
 parser.add_argument("-f", "--frames", nargs="?", help="Amount of frames. int", dest="frames", default=250, type=int)
 parser.add_argument("-j", "--jump", nargs="?", help="Frame jump size. int", dest="jumpedFrames", default=1, type=int)
-
 parser.add_argument("-o", "--output", "--filename", nargs="?", dest="filename", default="!name", type=str)
-parser.add_argument("-c", "--channels", nargs="?", help="Split R, G and B color channels in three strings. bool", dest="flag_splitChannels", default=False, type=bool)
-parser.add_argument("-p", "--palette", nargs="?", help="Do not apply Mindustry's 22 sorter colors. bool", dest="flag_applyPalette", default=True, type=bool)
-parser.add_argument("-b", "--bottom", nargs="?", help="Have all the processors only at the bottom of the image. Ignore if the height is above 18. Only works if --palette is True. bool", dest="flag_bottomProcs", default=False, type=bool)
-parser.add_argument("-s", "--schematic", "--save", nargs="?", help="Save schematic as .schm file. bool", dest="save", default=False, type=bool)
-parser.add_argument("-d", "--default", nargs="?", help="Use preset: 64x36, 32x6, 250, @1.  bool", type=bool)
+
+parser.add_argument("-c", "--channels", nargs="?", help="Split R, G and B color channels in three strings. bool", dest="tag_splitChannels", default=False, type=bool)
+parser.add_argument("-p", "--palette", nargs="?", help="Do not apply Mindustry's 22 sorter colors. bool", dest="tag_applyPalette", default=False, type=bool)
+parser.add_argument("--bottom", nargs="?", help="Have all the processors sit at the bottom. Ignore height > 20. bool", dest="tag_bottomProcs", default=False, type=bool)
+parser.add_argument("--cinema", nargs="?", help="Replace sorters with screens. Caps at 16x16. bool", dest="tag_cinema", default=False, type=bool)
 
 parameters=parser.parse_args()
 [width, height] = parameters.xy
 [divisionsX, divisionsY] = parameters.XY
 width, height, divisionsX, divisionsY = int(width), int(height), int(divisionsX), int(divisionsY)
 frames, jumpedFrames = parameters.frames, parameters.jumpedFrames
-filename, save = parameters.filename, parameters.save
+filename = parameters.filename
 
-if parameters.flag_splitChannels != False: flag_splitChannels = True
-else: flag_splitChannels = False
-if parameters.flag_applyPalette != True: flag_applyPalette = False
-else: flag_applyPalette = True; splitChannels = False
-if parameters.flag_bottomProcs != False: flag_bottomProcs = True
-else: flag_bottomProcs = False
+#Tags Parse
+if parameters.tag_splitChannels != False: tag_splitChannels = True
+else: tag_splitChannels = False
+
+if parameters.tag_applyPalette != False: tag_applyPalette = True
+else: tag_applyPalette = False
+
+if parameters.tag_bottomProcs != False: tag_bottomProcs = True
+else: tag_bottomProcs = False
+
+if parameters.tag_cinema != False: tag_cinema = True
+else: tag_cinema = False
+
+#Tags
+filenameTags = ""
+tags = {
+	"screen": False,
+	"splitChannels": tag_splitChannels,
+	"applyPalette": tag_applyPalette,
+	"bottomProcs": tag_bottomProcs,
+	"cinema": tag_cinema,
+	"basic": True,
+	}
+
+for elem in tags:
+	if tags[elem]:
+		filenameTags += f"--{elem}"
+		attention(not tags["basic"], "Multiple tags")
+		tags["basic"] = False
 
 #Pixels
 allPixelsPercent = []
@@ -140,7 +162,7 @@ attention(width/divisionsX%1 != 0, f"Block width of {width/divisionsX} tiles")
 attention(height/divisionsY%1 != 0, f"Block width of {height/divisionsY} tiles")
 
 attention(divisionsX == width, "Width / Xdivisions = 1")
-attention(flag_bottomProcs and height > 18, "Bottom and height > 18")
+attention(tag_bottomProcs and height > 18, "Bottom and height > 18")
 attention(amountOfPixelsPerBlock > 16000, "Memory cap exceeded (16Kib Uncompressed)")
 
 #Images
@@ -151,12 +173,7 @@ frame = [None for i in range(0, frames)]
 procsPlaced = 0
 
 #Filename
-filenameTags = ""
-if flag_applyPalette: filenameTags += "--palette"
-if flag_splitChannels: filenameTags += "--channels"
-if flag_bottomProcs: filenameTags += "--bottom"
-
-schem.set_tag('name', filename)
+schem.set_tag('name', "!"+filename)
 print(f" |\n | selected parameters: {filename}: {width}x{height}, {divisionsX}x{divisionsY}, @{frames},{filenameTags.replace("--", " --")}")
 print(" | Results will be saved in the same directory as frames. (Usually \033[38;2;144;164;255m~/home\033[0m or the \033[38;2;144;164;255mpng2mlog.py\033[0m directory)\n")
 filename += f"-{amountOfPixelsPerBlock}pxpb-{divisionsY*divisionsX}blocks{filenameTags}"
@@ -171,7 +188,7 @@ t2=default_timer()
 print(f"Loaded {frames}/{frames}, {round(t2-t1, 2)}s                                               \n")
 
 #applyPalette extras
-if flag_applyPalette:
+if tags["applyPalette"]:
 	for x in range(width):
 		for y in range(height):
 			schem.add_block(Block(Content.SORTER, x, -y, None, 0)) #sorters
@@ -179,8 +196,17 @@ if flag_applyPalette:
 		schem.add_block(Block(Content.ROUTER, width, i+1, None, 0))
 		schem.add_block(Block(Content.ROUTER, width, -i-height, None, 0)) #routers
 
+#cinema extras
+if tags["cinema"]:
+	for x in range(width//2):
+		for y in range(height//2):
+			schem.add_block(Block(Content.TILED_LOGIC_DISPLAY, x, -y, None, 0)) #sorters
+	for i in range(divisionsY):
+		schem.add_block(Block(Content.ROUTER, width, i+1, None, 0))
+		schem.add_block(Block(Content.ROUTER, width, -i-height, None, 0)) #routers
+
 #Canvas extras
-else:
+if tags["splitChannels"] or tags["basic"]:
 	schem.add_block(Block(Content.LOGIC_DISPLAY, 1, 1, None, 0))
 	schem.add_block(Block(Content.ROUTER, 0, -1, None, 0))
 	schem.add_block(Block(Content.ROUTER, 1, -1, None, 0))
@@ -200,12 +226,12 @@ for X in range(divisionsX):
 				for x in range(blockWidth):
 					pixel=currentFrame.getpixel((x+X*blockWidth,y+Y*blockHeight)) #returns (r, g, b, a), values are 0 to 255.
 
-					if flag_applyPalette: pixelBlock += Mcolor.matchToPal(pixel)
-					elif flag_splitChannels:
+					if tags["applyPalette"]: pixelBlock += Mcolor.matchToPal(pixel)
+					if tags["splitChannels"]:
 						pixelsR += Mcolor.convertToASCII(pixel[0])
 						pixelsG += Mcolor.convertToASCII(pixel[1])
 						pixelsB += Mcolor.convertToASCII(pixel[2])
-					else:
+					if tags["basic"]:
 						pixelBlock += Mcolor.tupleToASCIIstring(pixel)
 
 		amountOfprocessedPixels += amountOfPixelsPerBlock
@@ -216,13 +242,13 @@ for X in range(divisionsX):
 		allPixel += pixelBlock+"\n\n"
 
 		#MLog Palette + Schematic
-		if flag_applyPalette: procPlacePaletteMode(X, Y, pixelBlock)
+		if tags["applyPalette"]: procPlacePaletteMode(X, Y, pixelBlock)
 
 		#Mlog
-		elif not flag_splitChannels: procPlaceCanvasMode(X, Y, pixelBlock, 2)
+		if tags["basic"]: procPlaceCanvasMode(X, Y, pixelBlock, 2)
 
 		#Mlog RGB
-		else:
+		if tags["splitChannels"]:
 			procPlaceCanvasMode(X, Y, (pixelsR, pixelsG, pixelsB), 2)
 			procsPlaced += 1
 			allPixelsR += pixelsR; allPixelsG += pixelsG; allPixelsB += pixelsB;
@@ -230,7 +256,7 @@ for X in range(divisionsX):
 
 		pixelBlock = ""
 
-if flag_splitChannels: allPixel = allPixelsR+"\n\n"+allPixelsG+"\n\n"+allPixelsB
+if tags["splitChannels"]: allPixel = allPixelsR+"\n\n"+allPixelsG+"\n\n"+allPixelsB
 
 print(f"All done! - {round(t2-t1, 2)}s OwO                                               ")
 
